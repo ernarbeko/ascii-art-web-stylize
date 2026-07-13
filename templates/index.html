@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII Art Generator Ultra</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>ASCII Art Generator Web Pro</h2>
+    <form action="/ascii-art" method="POST">
+        <label class="section-title">Ввод текста</label>
+        <textarea name="text" placeholder="Напишите текст для генерации..." required autocomplete="off">{{.Text}}</textarea>
+        
+        <div class="settings-row">
+            <div>
+                <label class="section-title">Выбор шрифта (Banner)</label>
+                <div class="custom-select-wrapper">
+                    <div class="custom-select-trigger">Standard</div>
+                    <div class="custom-options">
+                        <div class="custom-option" data-value="standard">Standard</div>
+                        <div class="custom-option" data-value="shadow">Shadow</div>
+                        <div class="custom-option" data-value="thinkertoy">Thinkertoy</div>
+                    </div>
+                </div>
+                <select name="banner" class="hidden-select">
+                    <option value="standard" {{if eq .Banner "standard"}}selected{{end}}>standard</option>
+                    <option value="shadow" {{if eq .Banner "shadow"}}selected{{end}}>shadow</option>
+                    <option value="thinkertoy" {{if eq .Banner "thinkertoy"}}selected{{end}}>thinkertoy</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="section-title">Цвет терминала</label>
+                <div class="custom-select-wrapper">
+                    <div class="custom-select-trigger">Cyber Green</div>
+                    <div class="custom-options">
+                        <div class="custom-option" data-value="green">Cyber Green</div>
+                        <div class="custom-option" data-value="red">Neon Red</div>
+                        <div class="custom-option" data-value="blue">Electric Blue</div>
+                        <div class="custom-option" data-value="yellow">Bright Yellow</div>
+                        <div class="custom-option" data-value="purple">Acid Purple</div>
+                        <div class="custom-option" data-value="orange">Sunset Orange</div>
+                        <div class="custom-option" data-value="white">Classic White</div>
+                        <div class="custom-option" data-value="pink">Hot Pink</div>
+                        <div class="custom-option" data-value="cyan">Matrix Cyan</div>
+                        <div class="custom-option" data-value="lime">Lime Shock</div>
+                        <div class="custom-option" data-value="gold">Gold Accent</div>
+                        <div class="custom-option" data-value="magenta">Magenta Madness</div>
+                        <div class="custom-option" data-value="mint">Mint Fresh</div>
+                        <div class="custom-option" data-value="ice-blue">Ice Blue</div>
+                        <div class="custom-option" data-value="crimson">Crimson Ghost</div>
+                        <div class="custom-option" data-value="violet">Deep Violet</div>
+                        <div class="custom-option" data-value="laser-salmon">Laser Salmon</div>
+                    </div>
+                </div>
+                <select name="color" class="hidden-select">
+                    <option value="green" {{if eq .Color "#39ff14"}}selected{{end}}>green</option>
+                    <option value="red" {{if eq .Color "#ff3333"}}selected{{end}}>red</option>
+                    <option value="blue" {{if eq .Color "#3399ff"}}selected{{end}}>blue</option>
+                    <option value="yellow" {{if eq .Color "#ffff33"}}selected{{end}}>yellow</option>
+                    <option value="purple" {{if eq .Color "#bc8cff"}}selected{{end}}>purple</option>
+                    <option value="orange" {{if eq .Color "#ffa500"}}selected{{end}}>orange</option>
+                    <option value="white" {{if eq .Color "#ffffff"}}selected{{end}}>white</option>
+                    <option value="pink" {{if eq .Color "#ff66cc"}}selected{{end}}>pink</option>
+                    <option value="cyan" {{if eq .Color "#00ffff"}}selected{{end}}>cyan</option>
+                    <option value="lime" {{if eq .Color "#ccff00"}}selected{{end}}>lime</option>
+                    <option value="gold" {{if eq .Color "#ffd700"}}selected{{end}}>gold</option>
+                    <option value="magenta" {{if eq .Color "#ff00ff"}}selected{{end}}>magenta</option>
+                    <option value="mint" {{if eq .Color "#99ffcc"}}selected{{end}}>mint</option>
+                    <option value="ice-blue" {{if eq .Color "#a0e6ff"}}selected{{end}}>ice-blue</option>
+                    <option value="crimson" {{if eq .Color "#dc143c"}}selected{{end}}>crimson</option>
+                    <option value="violet" {{if eq .Color "#8a2be2"}}selected{{end}}>violet</option>
+                    <option value="laser-salmon" {{if eq .Color "#ff6e4a"}}selected{{end}}>laser-salmon</option>
+                </select>
+            </div>
+        </div>
+        
+        <button type="submit">Сгенерировать шедевр</button>
+    </form>
+
+    {{if .Error}}
+    <div class="error-message">{{.Error}}</div>
+{{end}}
+
+    {{if .Result}}
+    <div class="result-section">
+        <div class="terminal-window">
+            <div class="terminal-bar">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+            </div>
+            <pre style="color: {{.Color}}; text-shadow: 0 0 2px {{.Color}}, 0 0 8px {{.Color}}, 0 0 12px {{.Color}}">{{.Result}}</pre>
+        </div>
+    </div>
+    {{end}}
+</div>
+
+<script>
+    document.querySelectorAll('.custom-select-wrapper').forEach(wrapper => {
+        const trigger = wrapper.querySelector('.custom-select-trigger');
+        const hiddenSelect = wrapper.nextElementSibling;
+        
+        const currentSelectedOpt = hiddenSelect.querySelector('option[selected]');
+        if (currentSelectedOpt) {
+            const correspondingCustomOpt = wrapper.querySelector(`.custom-option[data-value="${currentSelectedOpt.value}"]`);
+            if (correspondingCustomOpt) {
+                trigger.textContent = correspondingCustomOpt.textContent;
+            }
+        }
+
+        trigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.querySelectorAll('.custom-select-wrapper').forEach(w => {
+                if (w !== wrapper) w.classList.remove('open');
+            });
+            wrapper.classList.toggle('open');
+        });
+
+        wrapper.querySelectorAll('.custom-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const val = this.getAttribute('data-value');
+                trigger.textContent = this.textContent;
+                hiddenSelect.value = val;
+                wrapper.classList.remove('open');
+            });
+        });
+    });
+
+    window.addEventListener('click', function() {
+        document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
+    });
+</script>
+
+</body>
+</html>
